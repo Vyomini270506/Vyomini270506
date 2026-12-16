@@ -2,7 +2,7 @@
 import os
 import json
 import urllib.request
-import re
+from datetime import datetime, timezone
 
 USERNAME = "Vyomini270506"
 TOKEN = os.environ["GH_TOKEN"]
@@ -16,63 +16,76 @@ def graphql(query):
             "Content-Type": "application/json"
         }
     )
-    result = json.loads(urllib.request.urlopen(req).read())
+
+    with urllib.request.urlopen(req) as response:
+        result = json.loads(response.read())
+
     if "errors" in result:
         raise Exception(result["errors"])
+
     return result["data"]
 
-# Get all contribution years
+# Get account creation date
 data = graphql(f'''
 {{
   user(login: "{USERNAME}") {{
-    contributionsCollection {{
-      contributionYears
-    }}
+    createdAt
   }}
 }}
 ''')
 
-years = data["user"]["contributionsCollection"]["contributionYears"]
+created = datetime.fromisoformat(
+    data["user"]["createdAt"].replace("Z", "+00:00")
+)
 
-# Fetch total contributions for every year
-fields = "\n".join(
-    f'''
-    y{year}: contributionsCollection(
-      from: "{year}-01-01T00:00:00Z",
-      to: "{year}-12-31T23:59:59Z"
-    ) {{
-      contributionCalendar {{
-        totalContributions
+start_year = created.year
+current_year = datetime.now(timezone.utc).year
+
+total = 0
+
+# Fetch each calendar year separately
+for year in range(start_year, current_year + 1):
+
+    query = f'''
+    {{
+      user(login: "{USERNAME}") {{
+        contributionsCollection(
+          from: "{year}-01-01T00:00:00Z",
+          to: "{year + 1}-01-01T00:00:00Z"
+        ) {{
+          contributionCalendar {{
+            totalContributions
+          }}
+        }}
       }}
     }}
     '''
-    for year in years
-)
 
-data = graphql(f'''
-{{
-  user(login: "{USERNAME}") {{
-    {fields}
-  }}
-}}
-''')
+    result = graphql(query)
 
-total = sum(
-    data["user"][f"y{year}"]["contributionCalendar"]["totalContributions"]
-    for year in years
-)
+    count = result["user"]["contributionsCollection"][
+        "contributionCalendar"
+    ]["totalContributions"]
 
-print("All-time contributions:", total)
+    print(year, count)
+    total += count
+
+print("LIFETIME CONTRIBUTIONS:", total)
 
 # Update README
-with open("README.md", "r", encoding="utf-8") as f:
+with open("README.md", encoding="utf-8") as f:
     readme = f.read()
 
-readme = re.sub(
-    r'<!-- ALL_TIME_CONTRIBUTIONS -->.*?<!-- END_ALL_TIME_CONTRIBUTIONS -->',
-    f'<!-- ALL_TIME_CONTRIBUTIONS -->{total}<!-- END_ALL_TIME_CONTRIBUTIONS -->',
-    readme
-)
+start = "<!-- ALL_TIME_CONTRIBUTIONS -->"
+end = "<!-- END_ALL_TIME_CONTRIBUTIONS -->"
+
+if start not in readme or end not in readme:
+    raise Exception("README contribution markers not found!")
+
+before, remaining = readme.split(start, 1)
+_, after = remaining.split(end, 1)
+
+readme = before + start + str(total) + end + after
 
 with open("README.md", "w", encoding="utf-8") as f:
     f.write(readme)
