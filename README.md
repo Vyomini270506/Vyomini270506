@@ -237,8 +237,10 @@ Small improvements every day compound massively.
 
 </div>
 
+
 ## 📊 GitHub Stats
 
-![GitHub Streak](https://streak-stats.demolab.com/?user=Vyomini270506&theme=radical&hide_border=true)
+[![GitHub Stats](https://gitshine.com/card/Vyomini270506)](https://gitshine.com/stats/Vyomini270506)
+
 
 <img src="https://capsule-render.vercel.app/api?type=waving&section=footer"/>
