@@ -238,9 +238,12 @@ Small improvements every day compound massively.
 </div>
 
 
-## 📊 GitHub Stats
+## GitHub Contributions
 
-[![GitHub Stats](https://gitshine.com/card/Vyomini270506)](https://gitshine.com/stats/Vyomini270506)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/overview.dark.svg" />
+  <img alt="GitHub Lifetime Contributions" src="./assets/overview.light.svg" width="100%" />
+</picture>
 
 
 <img src="https://capsule-render.vercel.app/api?type=waving&section=footer"/>
