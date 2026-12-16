@@ -236,5 +236,7 @@ Small improvements every day compound massively.
 ## Building toward becoming an engineer capable of solving difficult problems at scale.
 
 </div>
-[![GitHub Streak](https://streak-stats.demolab.com/?user=Vyomini270506)](https://git.io/streak-stats)
+## 📊 GitHub Contributions
+
+**All-Time Contributions:** <!-- ALL_TIME_CONTRIBUTIONS -->0<!-- END_ALL_TIME_CONTRIBUTIONS -->
 <img src="https://capsule-render.vercel.app/api?type=waving&section=footer"/>
