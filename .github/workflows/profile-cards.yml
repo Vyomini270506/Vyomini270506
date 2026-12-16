@@ -1,0 +1,27 @@
+
+name: Update Profile Contributions
+
+on:
+  schedule:
+    - cron: '0 0 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  cards:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Generate contribution cards
+        uses: seijikohara/profile-cards-action@v1
+        with:
+          github-token: ${{ secrets.GH_TOKEN }}
+          username: Vyomini270506
+          cards: overview
+          output-dir: assets
+          themes: light,dark
+          commit: true
